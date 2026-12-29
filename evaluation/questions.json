@@ -1,0 +1,142 @@
+[
+  {
+    "id": 1,
+    "question": "Combien de clients sont enregistrés ?",
+    "categorie": "comptage_consultation",
+    "niveau": "facile",
+    "sql_reference": "SELECT COUNT(*) AS clients FROM Customer"
+  },
+  {
+    "id": 2,
+    "question": "Combien de factures sont enregistrées ?",
+    "categorie": "comptage_consultation",
+    "niveau": "facile",
+    "sql_reference": "SELECT COUNT(*) AS factures FROM Invoice"
+  },
+  {
+    "id": 3,
+    "question": "Quels pays de facturation distincts figurent dans les factures ?",
+    "categorie": "comptage_consultation",
+    "niveau": "facile",
+    "sql_reference": "SELECT DISTINCT BillingCountry FROM Invoice ORDER BY BillingCountry"
+  },
+  {
+    "id": 4,
+    "question": "Combien de lignes de vente sont enregistrées ?",
+    "categorie": "comptage_consultation",
+    "niveau": "facile",
+    "sql_reference": "SELECT COUNT(*) AS lignes FROM InvoiceLine"
+  },
+  {
+    "id": 5,
+    "question": "Quelles sont les dates de première et dernière facture ?",
+    "categorie": "comptage_consultation",
+    "niveau": "facile",
+    "sql_reference": "SELECT MIN(InvoiceDate) AS premiere, MAX(InvoiceDate) AS derniere FROM Invoice"
+  },
+  {
+    "id": 6,
+    "question": "Affiche l’identifiant, le prénom et le nom des clients ayant une facture au Canada, sans doublons.",
+    "categorie": "jointure",
+    "niveau": "moyen",
+    "sql_reference": "SELECT DISTINCT c.CustomerId,c.FirstName,c.LastName FROM Customer c JOIN Invoice i ON i.CustomerId=c.CustomerId WHERE i.BillingCountry='Canada' ORDER BY c.CustomerId"
+  },
+  {
+    "id": 7,
+    "question": "Pour la facture 1, affiche le titre, la quantité et le prix unitaire de chaque ligne.",
+    "categorie": "jointure",
+    "niveau": "moyen",
+    "sql_reference": "SELECT t.Name,l.Quantity,l.UnitPrice FROM InvoiceLine l JOIN Track t ON t.TrackId=l.TrackId WHERE l.InvoiceId=1 ORDER BY l.InvoiceLineId"
+  },
+  {
+    "id": 8,
+    "question": "Affiche l’identifiant, le prénom et le nom des clients suivis par Jane Peacock.",
+    "categorie": "jointure",
+    "niveau": "moyen",
+    "sql_reference": "SELECT c.CustomerId,c.FirstName,c.LastName FROM Customer c JOIN Employee e ON e.EmployeeId=c.SupportRepId WHERE e.FirstName='Jane' AND e.LastName='Peacock' ORDER BY c.CustomerId"
+  },
+  {
+    "id": 9,
+    "question": "Quels genres ont effectivement été vendus, sans doublons ?",
+    "categorie": "jointure",
+    "niveau": "moyen",
+    "sql_reference": "SELECT DISTINCT g.Name FROM Genre g JOIN Track t ON t.GenreId=g.GenreId JOIN InvoiceLine l ON l.TrackId=t.TrackId ORDER BY g.Name"
+  },
+  {
+    "id": 10,
+    "question": "Quels artistes figurent dans la facture 1, sans doublons ?",
+    "categorie": "jointure",
+    "niveau": "moyen",
+    "sql_reference": "SELECT DISTINCT ar.Name FROM Artist ar JOIN Album a ON a.ArtistId=ar.ArtistId JOIN Track t ON t.AlbumId=a.AlbumId JOIN InvoiceLine l ON l.TrackId=t.TrackId WHERE l.InvoiceId=1 ORDER BY ar.Name"
+  },
+  {
+    "id": 11,
+    "question": "Quel est le chiffre d’affaires total facturé ?",
+    "categorie": "agregation",
+    "niveau": "moyen",
+    "sql_reference": "SELECT ROUND(SUM(Total),2) AS ca FROM Invoice"
+  },
+  {
+    "id": 12,
+    "question": "Quel chiffre d’affaires est facturé par pays ?",
+    "categorie": "agregation",
+    "niveau": "moyen",
+    "sql_reference": "SELECT BillingCountry,ROUND(SUM(Total),2) AS ca FROM Invoice GROUP BY BillingCountry ORDER BY BillingCountry"
+  },
+  {
+    "id": 13,
+    "question": "Quel est le montant moyen des factures ?",
+    "categorie": "agregation",
+    "niveau": "moyen",
+    "sql_reference": "SELECT ROUND(AVG(Total),2) AS moyenne FROM Invoice"
+  },
+  {
+    "id": 14,
+    "question": "Quelle quantité totale a été vendue ?",
+    "categorie": "agregation",
+    "niveau": "moyen",
+    "sql_reference": "SELECT SUM(Quantity) AS quantite FROM InvoiceLine"
+  },
+  {
+    "id": 15,
+    "question": "Quel chiffre d’affaires est facturé par année ?",
+    "categorie": "agregation",
+    "niveau": "moyen",
+    "sql_reference": "SELECT strftime('%Y',InvoiceDate) AS annee,ROUND(SUM(Total),2) AS ca FROM Invoice GROUP BY annee ORDER BY annee"
+  },
+  {
+    "id": 16,
+    "question": "Quelles sont les cinq factures les plus élevées, départagées par identifiant ?",
+    "categorie": "tri_limite",
+    "niveau": "moyen",
+    "sql_reference": "SELECT InvoiceId,Total FROM Invoice ORDER BY Total DESC,InvoiceId LIMIT 5"
+  },
+  {
+    "id": 17,
+    "question": "Affiche l’identifiant, le prénom, le nom et les dépenses des cinq clients qui dépensent le plus, départagés par identifiant.",
+    "categorie": "tri_limite",
+    "niveau": "difficile",
+    "sql_reference": "SELECT c.CustomerId,c.FirstName,c.LastName,ROUND(SUM(i.Total),2) AS depenses FROM Customer c JOIN Invoice i ON i.CustomerId=c.CustomerId GROUP BY c.CustomerId,c.FirstName,c.LastName ORDER BY depenses DESC,c.CustomerId LIMIT 5"
+  },
+  {
+    "id": 18,
+    "question": "Affiche l’identifiant, le titre et la quantité vendue des cinq titres les plus vendus, départagés par identifiant.",
+    "categorie": "tri_limite",
+    "niveau": "difficile",
+    "sql_reference": "SELECT t.TrackId,t.Name,SUM(l.Quantity) AS quantite FROM Track t JOIN InvoiceLine l ON l.TrackId=t.TrackId GROUP BY t.TrackId,t.Name ORDER BY quantite DESC,t.TrackId LIMIT 5"
+  },
+  {
+    "id": 19,
+    "question": "Affiche l’identifiant, le nom et le chiffre d’affaires des trois genres qui rapportent le plus, départagés par identifiant.",
+    "categorie": "tri_limite",
+    "niveau": "difficile",
+    "sql_reference": "SELECT g.GenreId,g.Name,ROUND(SUM(l.UnitPrice*l.Quantity),2) AS ca FROM Genre g JOIN Track t ON t.GenreId=g.GenreId JOIN InvoiceLine l ON l.TrackId=t.TrackId GROUP BY g.GenreId,g.Name ORDER BY ca DESC,g.GenreId LIMIT 3"
+  },
+  {
+    "id": 20,
+    "question": "Affiche l’identifiant, le nom et le chiffre d’affaires des cinq artistes qui rapportent le plus, départagés par identifiant.",
+    "categorie": "tri_limite",
+    "niveau": "difficile",
+    "sql_reference": "SELECT ar.ArtistId,ar.Name,ROUND(SUM(l.UnitPrice*l.Quantity),2) AS ca FROM Artist ar JOIN Album a ON a.ArtistId=ar.ArtistId JOIN Track t ON t.AlbumId=a.AlbumId JOIN InvoiceLine l ON l.TrackId=t.TrackId GROUP BY ar.ArtistId,ar.Name ORDER BY ca DESC,ar.ArtistId LIMIT 5"
+  }
+]
