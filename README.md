@@ -107,26 +107,11 @@ py -3.11 -m venv .venv-langflow
 .\.venv-langflow\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 python -m pip install -r requirements-langflow.txt
+$env:PYTHONPATH=(Get-Location).Path
+$env:LANGFLOW_COMPONENTS_PATH=(Join-Path (Get-Location).Path 'langflow_components')
+langflow run
 ```
 
-Ajoutez ensuite votre mot de passe local au fichier `.env` :
-
-```text
-LANGFLOW_SUPERUSER_PASSWORD=remplacer-par-un-mot-de-passe-local
-```
-
-Puis démarrez Langflow :
-
-```powershell
-.\scripts\run_langflow.ps1
-```
-
-Le lanceur fixe automatiquement la racine du projet, `PYTHONPATH` et le dossier
-des composants avant de démarrer Langflow. Il peut être appelé depuis n'importe
-quel dossier et transmet `.env` à Langflow avec `--env-file`. Langflow 1.14
-exige un mot de passe administrateur ; remplacez le texte d'exemple par un mot
-de passe local. `.env` est ignoré par Git : ne copiez pas ce secret dans un fichier suivi.
-Redémarrez Langflow après avoir ajouté ou modifié un composant.
 N'installez pas Langflow dans l'environnement standard `.venv` de l'application.
 Le composant accepte la question, le modèle, un identifiant de conversation et des notes
 de contexte. Réutilisez le même identifiant pour reprendre la mémoire locale de l'agent.

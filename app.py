@@ -3,6 +3,9 @@ from uuid import uuid4
 
 import requests
 import streamlit as st
+from dotenv import load_dotenv
+
+load_dotenv()
 
 from src.agent import run_agent
 from src.graph import build_graph
@@ -11,24 +14,28 @@ from src.model import MODEL_ID, MODEL_IDS
 from src.schema import get_schema
 from src.tools import executer_sql
 
+LANGFLOW_URL = (os.getenv('LANGFLOW_URL') or 'http://localhost:7860').rstrip('/')
+LANGFLOW_API_KEY = os.getenv('LANGFLOW_API_KEY')
+LANGFLOW_FLOW_ID = os.getenv('LANGFLOW_FLOW_ID')
+LANGFLOW_NODE_ID = os.getenv('LANGFLOW_NODE_ID')
+
 MODE_GRAPH = 'Text-to-SQL avec LangGraph'
 MODE_AGENT = 'Agent d’exploration'
 MODE_LANGFLOW = 'Via Langflow'
 
 
 def appeler_langflow(question: str, model_id: str, conversation_id: str, context_notes: str) -> str:
-    api_key = os.getenv('LANGFLOW_API_KEY')
-    flow_id = os.getenv('LANGFLOW_FLOW_ID')
-    node_id = os.getenv('LANGFLOW_NODE_ID')
+    api_key = LANGFLOW_API_KEY
+    flow_id = LANGFLOW_FLOW_ID
+    node_id = LANGFLOW_NODE_ID
     if not (api_key and flow_id and node_id):
         raise RuntimeError(
             'Définissez LANGFLOW_API_KEY, LANGFLOW_FLOW_ID et LANGFLOW_NODE_ID '
             'avant de lancer Streamlit.'
         )
-    base_url = os.getenv('LANGFLOW_URL', 'http://localhost:7860').rstrip('/')
 
     response = requests.post(
-        f'{base_url}/api/v1/run/{flow_id}',
+        f'{LANGFLOW_URL}/api/v1/run/{flow_id}',
         headers={'x-api-key': api_key},
         json={
             'input_value': question,
@@ -84,7 +91,7 @@ with st.sidebar:
         'Modèle local',
         MODEL_IDS,
         index=MODEL_IDS.index(MODEL_ID) if MODEL_ID in MODEL_IDS else 1,
-        format_func=lambda value: 'Qwen 0.5B' if value == MODEL_IDS[0] else 'Qwen 1.5B',
+        format_func=lambda value: MODEL_IDS[0] if value == MODEL_IDS[0] else MODEL_IDS[1],
     )
     st.caption('Poids téléchargés au premier usage et conservés en cache pendant le processus.')
     mode = st.radio('Mode', [MODE_GRAPH, MODE_AGENT, MODE_LANGFLOW])
@@ -132,7 +139,7 @@ if st.button('Exécuter', type='primary'):
         st.warning('Saisissez une question.')
     else:
         try:
-            with st.spinner('Traitement local en cours ; le premier chargement peut prendre plusieurs minutes…'):
+            with st.spinner('Traitement en cours ; le premier chargement peut prendre plusieurs minutes…'):
                 if mode == MODE_GRAPH:
                     result = build_graph(executer_sql).invoke({
                         'question': question,
@@ -159,12 +166,13 @@ if st.button('Exécuter', type='primary'):
                     else:
                         st.warning(result['reponse'])
                 elif mode == MODE_LANGFLOW:
-                    st.write(appeler_langflow(
+                    response = appeler_langflow(
                         question,
                         model_id,
                         st.session_state.conversation_id,
                         st.session_state.context_editor,
-                    ))
+                    )
+                    st.write(response)
                 else:
                     result = run_agent(
                         question,
