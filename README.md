@@ -1,8 +1,7 @@
 # Text-to-SQL pour le reporting
 
-Prototype universitaire pour trois étudiants : question en français → SQL structuré
-→ vérification → SQLite en lecture seule → réponse française. Un second mode explore
-la même base via une boucle d'agent et deux outils réels. Interface terminal et Streamlit.
+question en français → SQL structuré → vérification → SQLite en lecture seule → réponse française. 
+Un second mode explore la même base via une boucle d'agent et deux outils réels. Interface terminal et Streamlit.
 
 ## Choix
 
