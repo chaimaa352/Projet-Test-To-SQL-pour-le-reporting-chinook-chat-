@@ -2,6 +2,7 @@ from contextlib import closing
 from langchain_core.tools import tool
 from src.database import get_connection
 from src.nodes import validate_sql
+from src.security import proteger_connexion
 
 
 def lister_tables() -> dict:
@@ -67,6 +68,7 @@ def executer_sql(requete: str) -> list[dict]:
     """Vérifie puis exécute un SELECT et retourne au plus 100 dictionnaires."""
     query = validate_sql(requete)
     with closing(get_connection()) as connection:
+        proteger_connexion(connection)
         return [dict(row) for row in connection.execute(query).fetchall()]
 
 @tool('lister_tables')

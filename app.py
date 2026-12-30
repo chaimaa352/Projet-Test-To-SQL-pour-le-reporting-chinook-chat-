@@ -9,6 +9,7 @@ from src.graph import build_graph
 from src.memory import clear_conversation, get_context, set_context
 from src.model import MODEL_ID, MODEL_IDS
 from src.schema import get_schema
+from src.tokens import compter_tokens, resume_tokens
 from src.tools import executer_sql
 
 MODE_GRAPH = 'Text-to-SQL avec LangGraph'
@@ -84,7 +85,7 @@ with st.sidebar:
         'Modèle local',
         MODEL_IDS,
         index=MODEL_IDS.index(MODEL_ID) if MODEL_ID in MODEL_IDS else 1,
-        format_func=lambda value: 'Qwen 0.5B' if value == MODEL_IDS[0] else 'Qwen 1.5B',
+        format_func=lambda value: 'Qwen 1.5B' if value == MODEL_IDS[0] else 'Qwen 3B',
     )
     st.caption('Poids téléchargés au premier usage et conservés en cache pendant le processus.')
     mode = st.radio('Mode', [MODE_GRAPH, MODE_AGENT, MODE_LANGFLOW])
@@ -124,6 +125,10 @@ for turn in memory['messages']:
     with st.chat_message('assistant'):
         st.write(turn['answer'])
         st.caption('Modèle : ' + turn['model_id'])
+        tokens = st.session_state.get('tokens', {}).get(
+            (st.session_state.conversation_id, turn['question'], turn['answer']))
+        if tokens:
+            st.caption(tokens)
 
 st.caption('Exemples : Combien de factures ? • Quel chiffre d’affaires par pays ? • Quels sont les cinq titres les plus vendus en quantité ?')
 question = st.text_area('Votre question en français')
@@ -132,7 +137,7 @@ if st.button('Exécuter', type='primary'):
         st.warning('Saisissez une question.')
     else:
         try:
-            with st.spinner('Traitement local en cours ; le premier chargement peut prendre plusieurs minutes…'):
+            with st.spinner('Traitement local en cours ; le premier chargement peut prendre plusieurs minutes…'), compter_tokens() as total:
                 if mode == MODE_GRAPH:
                     result = build_graph(executer_sql).invoke({
                         'question': question,
@@ -179,5 +184,12 @@ if st.button('Exécuter', type='primary'):
                     if result.get('avertissement'):
                         st.warning(result['avertissement'])
                     st.write(result['reponse'])
+                if mode == MODE_LANGFLOW:
+                    st.caption('Tokens : non disponibles via Langflow.')
+                else:
+                    texte = resume_tokens(total)
+                    st.caption(texte)
+                    st.session_state.setdefault('tokens', {})[
+                        (st.session_state.conversation_id, question, result['reponse'])] = texte
         except Exception as exc:
             st.error(str(exc))

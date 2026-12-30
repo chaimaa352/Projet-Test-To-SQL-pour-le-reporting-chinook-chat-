@@ -1,6 +1,8 @@
 import os
 from functools import lru_cache
 
+from src.tokens import brancher_compteur
+
 MODEL_IDS = (
     'Qwen/Qwen2.5-1.5B-Instruct',
     'Qwen/Qwen2.5-3B-Instruct',
@@ -16,6 +18,9 @@ def _load_model(model_id: str):
         model_id=model_id, task='text-generation',
         pipeline_kwargs={'max_new_tokens': 512, 'do_sample': False, 'return_full_text': False},
     )
+    modele = getattr(llm.pipeline, 'model', None)
+    if modele is not None:
+        brancher_compteur(modele)
     return ChatHuggingFace(llm=llm, tokenizer=llm.pipeline.tokenizer)
 
 

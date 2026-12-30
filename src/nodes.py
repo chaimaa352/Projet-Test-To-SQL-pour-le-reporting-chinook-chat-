@@ -3,6 +3,7 @@ import re
 from langchain_core.messages import SystemMessage, HumanMessage
 from src.chain import generate_sql
 from src.model import get_model
+from src.security import verifier_liste_blanche
 
 MAX_ROWS = 100
 
@@ -11,7 +12,7 @@ def validate_sql(sql: str) -> str:
 
     Le sous-select conserve un LIMIT interne plus restrictif. Les commentaires
     et points-virgules internes sont refusés, même dans un littéral : choix conservateur.
-    Ceci ne remplace pas la validation avancée prévue pour une version ultérieure.
+    La liste blanche des tables est vérifiée par src/security.py.
     """
     query = sql.strip()
     if query.endswith(';'):
@@ -20,6 +21,7 @@ def validate_sql(sql: str) -> str:
         raise ValueError('Une requête SELECT est requise.')
     if ';' in query or '--' in query or '/*' in query:
         raise ValueError('Une seule instruction sans commentaire est autorisée.')
+    verifier_liste_blanche(query)
     return f'SELECT * FROM ({query}) AS resultat_limite LIMIT {MAX_ROWS}'
 
 def generate(state):
