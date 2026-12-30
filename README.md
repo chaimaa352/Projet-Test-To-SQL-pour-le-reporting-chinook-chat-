@@ -2,7 +2,9 @@
 
 question en français → SQL structuré → vérification → SQLite en lecture seule → réponse française. 
 Un second mode explore la même base via une boucle d'agent et deux outils réels. Interface terminal et Streamlit.
+## Architecture du projet
 
+![Architecture du projet](<Architecture Text-to-SQL Chinook en couches.png>)
 ## Choix
 
 Chinook 1.4.5 contient 11 tables : clients, factures, lignes de facture et catalogue musical.
